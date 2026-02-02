@@ -50,9 +50,11 @@ void setup() {
     Serial.println("Couldn't find RTC");
     while (1);
   }
-
-  // ONLY UNCOMMENT TO SET TIME, THEN COMMENT OUT AGAIN
-  rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));
+    // Serial.println("RTC lost power, let's set the time!");
+    
+    // This line sets the RTC to the date & time this sketch was compiled
+  // rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));
+  
 
   gsm.begin(9600);
   lcd.init();
@@ -179,23 +181,23 @@ void loop() {
     lcd.clear();
     lcd.print("Sending SMS...");
     
-    gsm.println("AT+CMGF=1"); 
+    gsm.println("AT+CMGF=1");  //Txt Mode
     delay(200); 
-    gsm.print("AT+CMGS=\"");
+    gsm.print("AT+CMGS=\""); //Tell reciever number
     gsm.print(parentNumber);
     gsm.println("\"");
     delay(200);
     
     String smsMessage = "";
     if (attendanceType == "IN") {
-      smsMessage = "Hi! " + studentName + " has entered (" + shift + ") at " + timeOnly + ". Status: " + remarks;
+      smsMessage = "Hi! " + studentName + " has entered at " + timeOnly + ". Status: " + remarks;
     } else {
       smsMessage = "Hi! " + studentName + " has left school at " + timeOnly + ".";
     }
 
     gsm.print(smsMessage);
     delay(200);
-    gsm.write(26); 
+    gsm.write(26); //tell to gsm send the messge
     
     lcd.setCursor(0,1);
     lcd.print("SMS Sent!");
